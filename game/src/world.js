@@ -71,6 +71,8 @@ export function createWorld(rand, audio = null) {
     spawnKnife: 2.2,
     throwTimer: FARMER.throwInterval,
     ovenPhase: 0,
+    ovenFlame: 0,
+    ovenFlipIn: 0,
     lastWholeMetre: 0,
     leaves: [],
   };
@@ -118,7 +120,12 @@ export function createWorld(rand, audio = null) {
     item.passed = false;
     item.flame = 0;
     if (falling) {
+      // A knife that spawns dead overhead with no warning is unfair: keep its
+      // landing at least a turkey-width away from the turkey, so it can be dodged.
       item.x = 200 + rand() * (FIELD.width - 320);
+      for (let tries = 0; tries < 6 && Math.abs(item.x - state.turkey.x) < 150; tries += 1) {
+        item.x = 200 + rand() * (FIELD.width - 320);
+      }
       item.y = -70;
       item.vy = KNIFE.fallSpeed + state.stageIndex * KNIFE.fallSpeedPerStage + rand() * 80;
       item.vx = 0;
@@ -310,8 +317,19 @@ export function createWorld(rand, audio = null) {
     const stageScale = Math.pow(SPAWN.obstacleScale, state.stageIndex);
     state.spawnObstacle -= dt;
     if (state.spawnObstacle <= 0) {
-      spawnObstacle();
-      state.spawnObstacle = Math.max(SPAWN.minObstacleEvery, SPAWN.obstacleEvery * stageScale) * (0.75 + rand() * 0.5);
+      // Keep obstacles spaced: never spawn while another ground obstacle's back edge
+      // is still in the rightmost 320 px, or a jump's landing would fall on the next
+      // one. Wide obstacles (the oven is 150 px) hold the lane longer, so the next
+      // one trails further behind them.
+      const crowded = state.items.some((it) => it.active && it.kind !== KIND_KNIFE
+        && it.kind !== KIND_CORN && it.kind !== KIND_GOLD_PUMPKIN && it.kind !== KIND_FEATHER
+        && it.x + it.w > FIELD.width - 320);
+      if (!crowded) {
+        spawnObstacle();
+        state.spawnObstacle = Math.max(SPAWN.minObstacleEvery, SPAWN.obstacleEvery * stageScale) * (0.75 + rand() * 0.5);
+      } else {
+        state.spawnObstacle = 0.2;
+      }
     }
     state.spawnPickup -= dt;
     if (state.spawnPickup <= 0) {
@@ -333,9 +351,14 @@ export function createWorld(rand, audio = null) {
     }
 
     // --- Oven flame cycle (kitchen) ---
+    // Exposed on the state so the autopilot (and the renderer) can time the pass:
+    // `ovenFlame` is 1 while the flames are up, `ovenFlipIn` the seconds until they flip.
     state.ovenPhase += dt;
     const cycle = OVEN.flameSeconds + OVEN.calmSeconds;
-    const ovenFlame = (state.ovenPhase % cycle) < OVEN.flameSeconds ? 1 : 0;
+    const phaseInCycle = state.ovenPhase % cycle;
+    const ovenFlame = phaseInCycle < OVEN.flameSeconds ? 1 : 0;
+    state.ovenFlame = ovenFlame;
+    state.ovenFlipIn = ovenFlame ? OVEN.flameSeconds - phaseInCycle : cycle - phaseInCycle;
 
     // --- Items: scroll, fall, collide ---
     const tx = t.x;
@@ -372,7 +395,10 @@ export function createWorld(rand, audio = null) {
           continue;
         }
       }
-      if (item.kind === KIND_OVEN) item.flame = ovenFlame;
+      if (item.kind === KIND_OVEN) {
+        item.flame = ovenFlame;
+        item.warn = ovenFlame === 0 && state.ovenFlipIn < 0.8 ? 1 : 0;
+      }
       if (title) continue;
 
       const overlap = item.x < tx + tw && item.x + item.w > tx && item.y < t.y && item.y + item.h > ty;

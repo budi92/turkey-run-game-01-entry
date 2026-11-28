@@ -21,8 +21,8 @@ export const TURKEY = {
   runSpeed: 250, // px/s of world scroll at full run
   sprintSpeed: 330,
   brakeSpeed: 120,
-  jumpSpeed: 640,
-  gravity: 1900,
+  jumpSpeed: 800,
+  gravity: 1650,
   dashSpeed: 560,
   dashTime: 0.35,
   dashCooldown: 2.2,
@@ -65,8 +65,8 @@ export const KNIFE = {
 export const OVEN = {
   width: 150,
   height: 120,
-  flameSeconds: 1.1, // flames up
-  calmSeconds: 1.6, // flames down
+  flameSeconds: 0.9, // flames up
+  calmSeconds: 2.4, // flames down — long enough to run through once they die
   damage: 1,
 };
 
@@ -77,8 +77,8 @@ export const PICKUP = {
 };
 
 export const SPAWN = {
-  obstacleEvery: 1.15, // seconds between obstacle spawns (shrinks per stage)
-  obstacleScale: 0.82,
+  obstacleEvery: 1.35, // seconds between obstacle spawns (shrinks per stage)
+  obstacleScale: 0.92,
   minObstacleEvery: 0.55,
   pickupEvery: 1.5,
   knifeEvery: 2.6, // falling knives from the sky

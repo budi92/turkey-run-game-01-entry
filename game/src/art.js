@@ -280,8 +280,9 @@ export function drawKnife(ctx, x, y, angle) {
   ctx.restore();
 }
 
-/** The kitchen oven: a big stove with a door; flames lick out when `flames` is 0..1. */
-export function drawOven(ctx, x, groundY, flames) {
+/** The kitchen oven: a big stove with a door; flames lick out when `flames` is 0..1.
+ * `warn` pulses the door's glow when the flames are about to come back. */
+export function drawOven(ctx, x, groundY, flames, warn = 0) {
   const w = 150;
   const h = 120;
   ctx.fillStyle = '#3a3236';
@@ -293,9 +294,12 @@ export function drawOven(ctx, x, groundY, flames) {
   ctx.strokeStyle = '#8a8078';
   ctx.lineWidth = 3;
   ctx.strokeRect(x + 18, groundY - h + 48, w - 36, 56);
-  // Hot glow inside the door.
+  // Hot glow inside the door (pulsing warning just before the flames return).
   if (flames > 0.05) {
     ctx.fillStyle = `rgba(255, 120, 40, ${0.25 + flames * 0.55})`;
+    ctx.fillRect(x + 22, groundY - h + 52, w - 44, 48);
+  } else if (warn) {
+    ctx.fillStyle = `rgba(255, 120, 40, ${0.25 + 0.2 * Math.sin(Date.now() / 90)})`;
     ctx.fillRect(x + 22, groundY - h + 52, w - 44, 48);
   }
   // Flame tongues above the stove top.

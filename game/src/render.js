@@ -97,7 +97,7 @@ function drawItems(ctx, state, onlyHay) {
       case 'pumpkin': drawPumpkin(ctx, item.x + item.w / 2, FIELD.groundY, item.w / 2); break;
       case 'snare': drawSnare(ctx, item.x, FIELD.groundY); break;
       case 'pot': drawPot(ctx, item.x + item.w / 2, FIELD.groundY); break;
-      case 'oven': drawOven(ctx, item.x, FIELD.groundY, item.flame); break;
+      case 'oven': drawOven(ctx, item.x, FIELD.groundY, item.flame, item.warn); break;
       case 'knife': drawKnife(ctx, item.x + item.w / 2, item.y + item.h / 2, item.angle); break;
       case 'corn': drawCorn(ctx, item.x + item.w / 2, item.y + Math.sin(state.time * 4 + item.bob) * 4); break;
       case 'goldpumpkin': drawPumpkin(ctx, item.x + item.w / 2, item.y + item.h / 2, item.w / 2); break;
@@ -170,7 +170,7 @@ export function createRenderer(canvas) {
     if (screen === SCREEN_TITLE) {
       ctx.fillStyle = 'rgba(20, 10, 5, 0.45)';
       ctx.fillRect(0, 0, width, height);
-      drawTurkey(ctx, width / 2 - 40, groundY - 60, state.time, {});
+      drawTurkey(ctx, width / 2 - 40, groundY - 8, state.time, {});
       drawFarmer(ctx, 150, groundY - 40, state.time, { angry: false });
       text(ctx, '🦃 GOBBLE ESCAPE 🦃', width / 2, 118, 64, PALETTE.gold);
       text(ctx, 'A turkey’s dash for freedom', width / 2, 168, 26, PALETTE.text);
@@ -194,12 +194,12 @@ export function createRenderer(canvas) {
     const won = state.won;
     panel(ctx, width / 2 - 320, height / 2 - 170, 640, 340);
     if (won) {
-      drawTurkey(ctx, width / 2, height / 2 - 40, state.time, {});
+      // No second turkey here: the world turkey is already drawn at the window.
       text(ctx, '🎉 YOU ESCAPED! 🎉', width / 2, height / 2 - 130, 44, PALETTE.gold);
       text(ctx, 'The feast is off — this turkey lives', width / 2, height / 2 - 80, 22, PALETTE.text);
       text(ctx, 'to gobble another day.', width / 2, height / 2 - 50, 22, PALETTE.text);
     } else {
-      drawFarmer(ctx, width / 2 - 60, height / 2 - 30, state.time, { angry: true });
+      drawFarmer(ctx, 150, height / 2 + 60, state.time, { angry: true });
       text(ctx, '😱 CAUGHT!', width / 2, height / 2 - 130, 44, PALETTE.danger);
       text(ctx, 'The farmer got you… but every great escape', width / 2, height / 2 - 80, 22, PALETTE.text);
       text(ctx, 'deserves a second try.', width / 2, height / 2 - 50, 22, PALETTE.text);
